@@ -50,12 +50,12 @@ or [build from source](#build).
 
 | System | Archive | Start the player |
 |---|---|---|
-| Windows x64 | `osl-player-v*-windows-x64.zip` | `osl-player-gui.exe` |
-| Windows ARM64 | `osl-player-v*-windows-arm64.zip` | `osl-player-gui.exe` |
-| Linux x64 | `osl-player-v*-linux-x64.tar.gz` | `./osl-player-gui` |
-| Linux ARM64 | `osl-player-v*-linux-arm64.tar.gz` | `./osl-player-gui` |
-| macOS Apple Silicon | `osl-player-v*-macos-arm64.tar.gz` | `./osl-player-gui` |
-| macOS Intel | `osl-player-v*-macos-x64.tar.gz` | `./osl-player-gui` |
+| Windows x64 | `osl-player-release-*-windows-x64.zip` | `osl-player-gui.exe` |
+| Windows ARM64 | `osl-player-release-*-windows-arm64.zip` | `osl-player-gui.exe` |
+| Linux x64 | `osl-player-release-*-linux-x64.tar.gz` | `./osl-player-gui` |
+| Linux ARM64 | `osl-player-release-*-linux-arm64.tar.gz` | `./osl-player-gui` |
+| macOS Apple Silicon | `osl-player-release-*-macos-arm64.tar.gz` | `./osl-player-gui` |
+| macOS Intel | `osl-player-release-*-macos-x64.tar.gz` | `./osl-player-gui` |
 
 1. Extract the archive into a writable folder. On Linux and macOS, open a terminal in that folder and run the command above. On Windows, double-click the GUI executable.
 2. Drag a module onto the window or click **Open file**. Use **Song** to select a track.
@@ -366,9 +366,9 @@ and select **Run workflow**. Choose the branch to build.
 - Leave **Publish a GitHub Release** unchecked to download individual archives
   from the run's **Artifacts** section.
 - Check it to create a tag using the version in `Cargo.toml` (for example,
-  `v1.0.0`) and publish all six archives together after all builds and tests pass.
+  `release-1.0.0`) and publish all six archives together after all builds and tests pass.
   Use a new version for each release.
-- Alternatively, pushing a tag such as `v1.0.0` runs the same build and
+- Alternatively, pushing a tag such as `release-1.0.0` runs the same build and
   publishes the release if the tag matches `Cargo.toml`.
 
 To package the current platform locally, run `pwsh -File scripts/release.ps1`
