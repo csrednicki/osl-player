@@ -36,8 +36,9 @@ try {
     $metadata = cargo metadata --format-version 1 --no-deps --locked | ConvertFrom-Json
     $version = ($metadata.packages | Where-Object name -eq 'osl-player').version
     if (!$version) { throw 'Cannot find osl-player in Cargo metadata.' }
-    if ($Tag -and $Tag -cne "v$version") {
-        throw "Expected tag v$version from Cargo.toml, got $Tag."
+    $releaseTag = "release-$version"
+    if ($Tag -and $Tag -cne $releaseTag) {
+        throw "Expected tag $releaseTag from Cargo.toml, got $Tag."
     }
 
     cargo build --release --locked --target $target
@@ -46,7 +47,7 @@ try {
     $bin = Join-Path $metadata.target_directory "$target/release"
     $dist = New-Item -ItemType Directory -Force -Path 'target/dist'
     $extension = if ($IsWindows) { 'zip' } else { 'tar.gz' }
-    $name = "osl-player-v$version-$platform.$extension"
+    $name = "osl-player-$releaseTag-$platform.$extension"
     $archive = Join-Path $dist.FullName $name
     if ($IsWindows) {
         $files = @("$bin/osl-player.exe", "$bin/osl-player-gui.exe")
@@ -59,7 +60,7 @@ try {
     }
     Get-FileHash -LiteralPath $archive -Algorithm SHA256 | Format-List
     if ($env:GITHUB_OUTPUT) {
-        "tag=v$version" >> $env:GITHUB_OUTPUT
+        "tag=$releaseTag" >> $env:GITHUB_OUTPUT
         "archive=$name" >> $env:GITHUB_OUTPUT
     }
 } finally {
