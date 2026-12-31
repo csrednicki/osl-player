@@ -1,56 +1,104 @@
-# OSL Player
+<p align="center">
+  <img src="logo.svg" alt="OSL Player" width="96">
+</p>
 
-OSL Player plays [OSL1 modules and older RLD and ALB songs](FORMAT.md),
-converts between ADL, RLD and SC1, and exports stereo audio. The player
-identifies the format by its header and selects a device from the instruments.
+<h1 align="center">OSL Player</h1>
+<h3 align="center">Play, convert and export OSL1 modules and legacy RLD and ALB songs.</h3>
 
-## Desktop
+<p align="center">
+  <a href="https://github.com/csrednicki/osl-player/releases"><img src="https://img.shields.io/badge/Windows_releases-238636?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Windows releases"></a>
+  <a href="#quick-start"><img src="https://img.shields.io/badge/Quick_start-5FE7BE?style=for-the-badge" alt="Quick start"></a>
+  <a href="#build"><img src="https://img.shields.io/badge/Build_from_source-2575B8?style=for-the-badge&amp;logo=rust&amp;logoColor=white" alt="Build from source"></a>
+  <a href="FORMAT.md"><img src="https://img.shields.io/badge/File_format-27303B?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="File format"></a>
+</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Windows-GUI_%2B_CLI-0078D4" alt="Windows GUI and CLI">
+  <img src="https://img.shields.io/badge/Rust-1.95%2B-B45327?logo=rust&amp;logoColor=white" alt="Rust 1.95 or newer">
+  <img src="https://img.shields.io/badge/Audio-48_kHz_stereo-187C67" alt="48 kHz stereo audio">
+  <a href="#license"><img src="https://img.shields.io/badge/License-CC_BY--NC_4.0-555555" alt="License CC BY-NC 4.0"></a>
+</p>
 
-Start `osl-player-gui.exe` on Windows. Use **Open file** or drop a module onto
-the window. The **Song** selector in the header shows the song number and
-title. The panel below it shows the channels, instruments, orders and
-initial timing above an overview of the notes.
+<p align="center">
+  <img src="window.png" alt="OSL Player playing a Sound Canvas module with the note overview and instrument settings visible" width="718">
+</p>
 
-The row below the overview contains **Open file**, **Speed** and
-**Playback device**. The module path appears under these controls, just
-above **Settings**. Hover to see the full path or click to copy it.
+---
 
-The progress bar and clock follow actual playback,
-including tempo changes, jumps and repeats. Opening or dropping a new module
-during playback stops the previous song and starts the new one if its
-instrument files or MIDI port are available. An unreadable file leaves the
-current song playing.
+**OSL Player** is a music player and converter written in Rust. It reads the
+file header and instrument bank to identify the format and choose a playback device.
 
-| Instruments | Software playback and export | Live MIDI |
+- **Listen** with AdLib OPL2, Roland MT-32, Sound Canvas or the built-in SNES sampler.
+- **Explore a song** in the note overview. Jump to a passage or slow it down without changing pitch.
+- **[Convert modules](#save-as)** between ADL, RLD and SC1 while keeping every song and its original timing.
+- **[Export audio](#audio-export)** to Ogg Vorbis or MP3 at the speed you choose.
+- **[Use the command line](#command-line)** to inspect instruments, check timing or process files in scripts.
+
+---
+
+## Quick start
+
+> [!NOTE]
+> Supply your own music files. AdLib and SNES songs play without extra
+> files. For MT-32 and Sound Canvas, see the requirements below.
+
+### Windows x64
+
+1. Extract the Windows x64 ZIP from [Releases](https://github.com/csrednicki/osl-player/releases) or [build from source](#build). Start `osl-player-gui.exe`.
+2. Drag a module onto the window or click **Open file**. Use **Song** to select a track.
+3. Check **Playback device**. If the player asks for instrument files, open **Settings** and use **Browse** or paste the paths.
+4. Press **Play** or **Space**. Click the note overview to jump to a passage.
+
+The GUI and [CLI](#command-line) run independently. You can copy just the
+EXE you use. The Windows x64 build includes the C runtime, and the GUI uses
+your graphics driver's OpenGL support. Use a writable folder so the GUI can
+save `config.txt` beside the EXE. FFmpeg is only needed for [audio export](#audio-export).
+
+| Instruments | Playback device | What you need |
 |---|---|---|
-| AdLib | Built-in OPL2 synthesis with [Oplon](https://crates.io/crates/oplon) | — |
-| MT-32 / LAPC-I | Choose **MT-32** and select both **MT-32 Control** and **MT-32 PCM** files | MT-32 compatible port |
-| Sound Canvas / SCC-1 | Choose **Sound Canvas** and set **SoundFont SF2** | Sound Canvas compatible port |
-| SNES | **SNES · BRR** plays the samples embedded in the module | — |
+| AdLib | **AdLib · OPL2** | Built-in FM synthesis with [Oplon](https://crates.io/crates/oplon) |
+| MT-32 / LAPC-I | **MT-32 · ROM** | Both **MT-32 Control** and **MT-32 PCM** ROM files |
+| Sound Canvas / SCC-1 | **Sound Canvas · SF2** | A **SoundFont SF2** file |
+| SNES | **SNES · BRR** | Samples embedded in the module |
+| MT-32 or Sound Canvas via MIDI | **MIDI output** | A compatible device selected under **MIDI port** |
 
-### Speed and position
+<details>
+<summary><b>Playback controls and keyboard shortcuts</b></summary>
 
-- **Auto** follows the file timer and its frequency changes. **50 Hz** and
-  **60 Hz** set a fixed tick rate. Click the numeric field to type a value
-  such as `47.5` or `47,5`, or drag it to adjust the speed. The range is
-  0.001 to 48,000 Hz with three decimal places. Changing the rate while
-  playing keeps the current tick and pitch. Commands that change the
-  number of ticks per row still work.
-- Click the overview or progress bar to seek. Drag to preview the time
-  and release to jump. Seeking while paused leaves the player paused.
-  When stopped, choose a position before pressing **Play**.
-- The left and right arrows move five seconds. Home goes to the start.
-  Space plays, pauses or resumes. Esc stops and rewinds. Ctrl+O opens a
-  module. Ctrl+S opens **Save as…** for the selected output format.
-- Software playback advances the synth silently on a worker thread to
-  restore active notes and effects. Long jumps show their progress
-  as a percentage. Live MIDI restores the latest settings and triggers held keys again.
+| Key | Action |
+|---|---|
+| <kbd>Space</kbd> | Play, pause or resume |
+| <kbd>Esc</kbd> | Stop and rewind |
+| <kbd>←</kbd> / <kbd>→</kbd> | Move back or forward five seconds |
+| <kbd>Home</kbd> | Jump to the start |
+| <kbd>Ctrl</kbd> + <kbd>O</kbd> | Open a module |
+| <kbd>Ctrl</kbd> + <kbd>S</kbd> | Save in the selected format |
 
-### Instrument files
+The overview shows the notes, channel and instrument counts, orders and
+initial timing. The clock follows tempo changes, jumps and repeats. Hover
+over the module path to see it in full or click to copy it. Opening another
+song during playback starts it if the required files or MIDI port are
+available. An unreadable file leaves the current song playing.
 
-Expand **Settings** to show the three paths. You can
-set the instrument files before loading a song. Use **Browse** for each
-file or paste its path into the corresponding field.
+**Speed.** Use **Auto** to follow the module timer, **50 Hz** or **60 Hz**
+for a fixed rate, or drag the numeric field. You can also type a value such
+as `47.5` or `47,5`. The range is 0.001 to 48,000 Hz with three decimal
+places. Changing speed preserves the current tick and pitch. Commands that
+change the number of ticks per row still work.
+
+**Seeking.** Click the overview or progress bar, or drag to preview a time
+and release to jump. Seeking while paused leaves the player paused. You
+can also choose a position before pressing **Play**. Software playback
+advances the synth silently to restore notes and effects. Long jumps show
+progress as a percentage. Live MIDI restores the latest settings and
+triggers held keys again.
+
+</details>
+
+<details>
+<summary><b>Instrument files and live MIDI</b></summary>
+
+To use software synthesis, select **MT-32 · ROM** or **Sound Canvas · SF2**
+under **Playback device**. You can set instrument paths before opening a song.
 
 - [mt32-rs](https://docs.rs/mt32-rs/0.1.0/mt32_rs/) needs one complete
   control ROM and one PCM ROM. They can be in separate folders. The player
@@ -66,19 +114,17 @@ file or paste its path into the corresponding field.
   That port cannot load custom MT-32 timbres. When resuming live MIDI,
   held notes are triggered again. Software playback preserves the synth state.
 
-### Choosing a playback method
+</details>
 
-Open a song first. The **Playback device** list offers the software synth for the
-module and, when supported, **MIDI output**. The **MIDI port** list shows
-system ports only. Select **MT-32 · ROM** in **Playback device** to use the ROMs or
-**Sound Canvas · SF2** to use the SoundFont.
+<details>
+<summary><b>Recognized files, embedded SNES samples and older songs</b></summary>
 
 The file picker includes `.scc`, `.lap`, `.alb`, `.sav`, `.sns` and `.med` songs. Some files
 with these extensions contain a single patch or an instrument directory.
 Choose a song file for playback. In a mixed OSL1 bank the first occupied
 slot determines the active device.
 
-### Embedded SNES samples
+**Embedded SNES samples**
 
 When a module uses device 129 (`0x81`), the player selects **SNES · BRR**
 automatically. These OSL1 files may use the `.sns` or `.med` extension.
@@ -90,7 +136,7 @@ The [sampler](FORMAT.md#snes-samples) supports eight voices, loops,
 envelopes, pitch slides, stereo pan and echo. Pitch calibration and
 interpolation are approximate.
 
-### Older songs
+**Older songs**
 
 The window and `info` show the detected format. **RLD B4**, **RLD B6**
 and **ALB** songs can be opened, dropped, played and converted directly.
@@ -101,9 +147,12 @@ Older RLD files can contain MT-32 timbres, FM programs or both. Playback
 prefers a populated FM editor bank. When converting, a matching definition
 in either bank takes priority over a substitute. The old clock starts at
 50 Hz with six ticks per row. An F command changes the row speed. See
-[import details and limitations](FORMAT.md) for effects and percussion.
+[import details and limitations](FORMAT.md#songs-before-osl1) for effects and percussion.
 
-## Settings
+</details>
+
+<details>
+<summary><b>Portable settings and config.txt</b></summary>
 
 The window saves the instrument panel visibility and three paths to
 `config.txt` **beside the running executable**. It saves when you toggle
@@ -114,8 +163,7 @@ to share the settings. Other entries in the file, including OpenJP options,
 are preserved.
 
 The file uses UTF-8. Paths inside the player folder are stored relative to
-the executable, so you can move the folder with its instruments. For example,
-the following configuration uses two subfolders.
+the executable, so you can move the folder with its instruments. You can keep the instruments in two subfolders.
 
 ```ini
 osl_soundfont=Sounds/General MIDI.sf2
@@ -128,26 +176,35 @@ The command line reads the same file for playback and export. Explicit
 arguments take precedence and use the working directory for relative paths.
 Running a console command leaves the settings file unchanged.
 
+</details>
+
+---
+
 ## Save as
 
-Choose the format next to **Save as…**, then choose the output path. You
-can save while listening. The player uses a snapshot of the loaded module
-and settings. Playback, seeking and loading another file can continue while
-the save finishes. **Cancel** cancels the save. The player protects the
-source file and publishes the destination only after a successful write.
+Select a format next to **Save as…**, then choose a destination. You can
+keep listening, seek or load another song while the save runs. **Cancel**
+stops the save. The player protects the source and only writes the final
+file after the save succeeds.
+
+| Output | What gets saved | Requirements |
+|---|---|---|
+| **ADL**, **RLD**, **SC1** | All songs with their original timing | No external tools or instrument files |
+| **OGG**, **MP3** | The selected song from its starting order at the current speed | A software playback device and [FFmpeg](https://ffmpeg.org/) |
 
 ### Module conversion
 
 Choose **ADL** for AdLib, **RLD** for MT-32 or **SC1** for Sound Canvas.
-All six directions work without FFmpeg, ROMs, a SoundFont or an audio device.
-SNES modules can also be saved to these three formats. The player substitutes
-synthesizer patches for BRR samples and reports the number of substitutions.
-To keep the sound of the samples, use audio export.
-The saved module includes all songs and preserves pattern data, timing,
-loops, effects and instrument slot numbers. The current playback speed and
-seek position apply only to the player. A conversion leaves the stored
-tempo intact. Older files are saved in OSL1 format with their row speed,
-volume and pattern breaks translated for OSL1 playback.
+All six directions work. The player preserves patterns, timing, loops,
+effects and instrument slot numbers. Older songs are saved as OSL1 with
+their row speed, volume and pattern breaks translated for OSL1 playback.
+
+> [!TIP]
+> To keep the sound of embedded SNES samples, export audio. Converting
+> a SNES module to ADL, RLD or SC1 replaces its BRR samples with synth patches.
+
+<details>
+<summary><b>How the converter chooses instruments</b></summary>
 
 If a slot already contains a definition for the chosen device, the player
 uses it. Otherwise it picks a similar voice using the program number,
@@ -158,31 +215,45 @@ try another conversion. Each output stores a single definition per slot.
 The three synthesizers handle drums, polyphony and effects differently,
 so an approximation can sound different from the source.
 
+</details>
+
 ### Audio export
 
-Install [FFmpeg](https://ffmpeg.org/) with `libvorbis` and `libmp3lame` and
-make `ffmpeg` available on `PATH`. Playback and inspection work without it.
-Choose a software method, pick **OGG** or **MP3** and press **Save as…**.
-Rendering starts at the selected song's starting order and uses the speed
-set when you start the export. Seeking during playback has no effect on
-the exported audio. No audio device is needed for rendering. A live MIDI
-port sends messages to another device and cannot supply audio for export.
+1. Install FFmpeg with `libvorbis` and `libmp3lame` and make `ffmpeg` available on `PATH`.
+2. Select a software synth or the SNES sampler, then choose the song and speed.
+3. Pick **OGG** or **MP3** and click **Save as…**.
 
-The player streams stereo samples at 48 kHz directly to FFmpeg. The output
-extension selects Ogg Vorbis at quality 5 or MP3 at VBR quality 2. A temporary
-file in the destination directory holds the encoded audio until FFmpeg
-finishes. ROMs, SoundFonts, modules and FFmpeg are supplied separately.
+The player streams 48 kHz stereo audio directly to FFmpeg. Ogg Vorbis uses
+quality 5 and MP3 uses VBR quality 2. A temporary file in the destination
+folder holds the audio until encoding finishes. Seeking during playback
+does not change the export. Rendering works without an audio device.
+Live MIDI sends messages to another device and cannot supply audio for export.
+
+---
 
 ## Command line
 
-These PowerShell examples assume the executables are in the current folder.
-Substitute your own module, ROM, SoundFont and output paths.
+Run these PowerShell commands in the folder containing `osl-player.exe`.
+Replace `song.adl` with your own module.
 
 ```powershell
 .\osl-player.exe info song.adl
 .\osl-player.exe check song.adl --loops 2
 .\osl-player.exe play song.adl --hz 47.5 --seek 12.25
-.\osl-player.exe convert song.adl --output ".\song.rld"
+.\osl-player.exe convert song.adl --output song.rld
+.\osl-player.exe export song.adl --output song.ogg
+```
+
+With only a filename the command plays the module. Press Enter to stop.
+`info` lists the device, instruments and songs. `check` runs the sequencer
+without opening any sound device. Its message counts exclude setup and
+instrument upload but include releasing active channels on stop.
+`osl-player gui [FILE]` opens the desktop interface.
+
+<details>
+<summary><b>More examples for conversion, software synths and MIDI</b></summary>
+
+```powershell
 .\osl-player.exe convert song.rld -o ".\song.sc1"
 .\osl-player.exe convert song.sc1 -o ".\song.adl"
 .\osl-player.exe play song.rld --mt32-control ".\roms\MT32_CONTROL.ROM" --mt32-pcm ".\roms\MT32_PCM.ROM"
@@ -197,11 +268,10 @@ Substitute your own module, ROM, SoundFont and output paths.
 .\osl-player-gui.exe song.rld
 ```
 
-With only a filename the command plays the module. Press Enter to stop.
-`info` lists the device, instruments and songs. `check` runs the sequencer
-without opening any sound device. Its message counts exclude setup and
-instrument upload but include releasing active channels on stop.
-`osl-player gui [FILE]` opens the desktop interface.
+</details>
+
+<details>
+<summary><b>Command-line options and defaults</b></summary>
 
 | Option | Meaning |
 |---|---|
@@ -228,24 +298,61 @@ it uses the corresponding software synth when given its data, or live MIDI
 when a port is requested or the synth data is absent. Export requires the
 appropriate software synth.
 
-## Build
+</details>
 
-Use Rust 1.95 or newer in the crate directory. The default build produces
-both applications in `target/release`. The desktop version uses egui, the
-system file picker and OpenGL.
+---
+
+## Community
+
+[Report a bug or suggest a feature](https://github.com/csrednicki/osl-player/issues).
+For playback problems, include the detected format, the selected device
+and what you heard. Include the output of `osl-player info FILE` if possible.
+
+---
+
+## For developers
+
+The desktop and CLI applications share the [sequencer](src/player.rs)
+and [audio renderer](src/app/render.rs). See the [format reference](FORMAT.md)
+for instrument layouts, pattern commands and older song formats.
+
+### Build
+
+Use **Rust 1.95 or newer**. These PowerShell commands build both applications
+from the repository root and start the desktop player.
 
 ```powershell
 cargo build --release --locked
 .\target\release\osl-player-gui.exe
-.\target\release\osl-player.exe info song.adl
-.\target\release\osl-player.exe check song.adl --loops 2
-.\target\release\osl-player.exe play song.adl
 ```
 
-Use `cargo build --release --locked --no-default-features --features cli`
-for just the command line, software synthesizers and export.
+The default build creates `osl-player-gui.exe` and `osl-player.exe` in
+`target\release`. The desktop app uses egui, the system file picker and OpenGL.
+For a CLI-only build with software synthesis and export, use the `cli` feature.
 
-## Library
+```powershell
+cargo build --release --locked --no-default-features --features cli
+```
+
+### Windows releases
+
+Open [Actions → Windows release](https://github.com/csrednicki/osl-player/actions/workflows/release.yml)
+and select **Run workflow**. Choose the branch to build.
+
+- Leave **Publish a GitHub Release** unchecked to download the tested ZIP
+  from the run's **Artifacts** section.
+- Check it to create a tag using the version in `Cargo.toml` (for example,
+  `v0.1.0`) and publish the ZIP on **Releases**. Use a new version for each release.
+- Alternatively, pushing a tag such as `v0.1.0` runs the same build and
+  publishes the release if the tag matches `Cargo.toml`.
+
+To build the same ZIP locally, run `./scripts/release-windows.ps1` from
+PowerShell 7.4 or newer with the MSVC Rust toolchain and Visual Studio C++
+build tools installed. The script runs the release tests, checks for dynamic
+C runtime dependencies and packages both executables with `LICENSE` and
+`NOTICE.txt` in a ZIP under `target/dist`.
+
+### Library
 
 Disable default features to use the sequencer without audio, windowing or
 runtime dependencies. For a crate next to your application's manifest,
@@ -255,6 +362,9 @@ add the following dependency.
 [dependencies]
 osl-player = { path = "osl-player", default-features = false }
 ```
+
+<details>
+<summary><b>Module conversion and sequencer example</b></summary>
 
 For the writer and older song importer, add `features = ["convert"]` to
 that dependency. This feature adds no external dependencies. It is included automatically
@@ -283,7 +393,9 @@ fn inspect(bytes: &[u8]) -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-## Tests
+</details>
+
+### Tests
 
 ```powershell
 cargo test --locked
@@ -299,7 +411,8 @@ sample-accurate seeking, MIDI state, cancellation and output protection.
 Only the last command needs FFmpeg for the optional encode/decode test.
 The default suite needs no external music, ROMs, audio device or MIDI port.
 
-### Coverage
+<details>
+<summary><b>Coverage and optional hardware checks</b></summary>
 
 Install `cargo-llvm-cov` and the Rust `llvm-tools-preview` component, then
 run `cargo coverage` from the directory containing this README. The
@@ -312,3 +425,33 @@ enable local checks. Set `OSL_TEST_MT32_ROMS` to a directory with one
 control and one PCM ROM to render a synthetic patch. Set `OSL_TEST_AUDIO=1`
 to open the default output at zero level and check MIDI port selection.
 The test sends no data to a MIDI device.
+
+</details>
+
+<details>
+<summary><b>Repository layout</b></summary>
+
+| Path | Contents |
+|---|---|
+| [`src/format`](src/format) | Legacy song import and module conversion |
+| [`src/player.rs`](src/player.rs) | Sequencer, timing and effects |
+| [`src/app`](src/app) | Desktop interface, CLI, playback and export |
+| [`tests`](tests) | Integration tests and synthetic modules |
+| [`FORMAT.md`](FORMAT.md) | OSL1 structures and older song formats |
+
+</details>
+
+---
+
+## License
+
+Copyright © 2026 Cezary Średnicki.
+
+The original OSL Player code and documentation are licensed under
+[Creative Commons Attribution-NonCommercial 4.0 International](LICENSE)
+(CC BY-NC 4.0). You may share and adapt them for noncommercial purposes.
+When sharing, credit the author, link to the license and indicate any changes.
+
+[License summary](https://creativecommons.org/licenses/by-nc/4.0/deed.en)
+
+Third-party components retain their own licenses. See [NOTICE.txt](NOTICE.txt).

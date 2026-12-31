@@ -1,0 +1,10 @@
+OSL Player
+Copyright (c) 2026 Cezary Średnicki
+https://github.com/csrednicki/osl-player
+
+The original OSL Player code and documentation are licensed under
+Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0).
+See LICENSE or https://creativecommons.org/licenses/by-nc/4.0/.
+
+Third-party components retain their own licenses. In particular, mt32-rs
+is licensed under LGPL-2.1-or-later.
