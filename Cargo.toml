@@ -1,8 +1,9 @@
 [package]
 name = "osl-player"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2024"
 rust-version = "1.95"
+license = "CC-BY-NC-4.0"
 description = "OSL Player, a sequencer, desktop player, converter and audio exporter for OSL1 modules"
 default-run = "osl-player"
 publish = false

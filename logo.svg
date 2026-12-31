@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>OSL Player</title>
+  <rect width="64" height="64" fill="#13171e"/>
+  <g fill="#5fe7be">
+    <rect x="7"  y="23" width="7" height="19"/>
+    <rect x="18" y="12" width="7" height="41"/>
+    <rect x="29" y="3"  width="7" height="59"/>
+    <rect x="40" y="17" width="7" height="31"/>
+    <rect x="51" y="9"  width="7" height="47"/>
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+name: Coverage
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    name: cargo llvm-cov (windows-latest)
+    runs-on: windows-latest
+    env:
+      RUSTUP_TOOLCHAIN: stable
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Rust and LLVM tools
+        run: rustup toolchain install stable --profile minimal --component llvm-tools-preview --no-self-update
+
+      - name: Install cargo-llvm-cov
+        run: cargo install cargo-llvm-cov --version 0.9.1 --locked
+
+      - name: Check line coverage per file
+        run: cargo llvm-cov --locked --fail-under-file-lines 90.01

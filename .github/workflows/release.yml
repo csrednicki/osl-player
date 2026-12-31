@@ -1,0 +1,96 @@
+name: Desktop release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a GitHub Release using the version in Cargo.toml
+        type: boolean
+        default: false
+  push:
+    tags: ['v[0-9]*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest,   target: x86_64-pc-windows-msvc }
+          - { os: windows-11-arm,   target: aarch64-pc-windows-msvc }
+          - { os: ubuntu-24.04,     target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu }
+          - { os: macos-15,         target: aarch64-apple-darwin }
+          - { os: macos-15-intel,   target: x86_64-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    outputs:
+      tag: ${{ steps.package.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libasound2-dev libwayland-dev libxkbcommon-dev libgl1-mesa-dev
+
+      - name: Install native Rust toolchain
+        run: rustup toolchain install stable-${{ matrix.target }} --profile minimal --no-self-update --force-non-host
+
+      - name: Build, test and package native binaries
+        id: package
+        shell: pwsh
+        env:
+          RUSTUP_TOOLCHAIN: stable-${{ matrix.target }}
+        run: |
+          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME }
+          ./scripts/release.ps1 -Tag $tag
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: target/dist/${{ steps.package.outputs.archive }}
+          archive: false
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' || inputs.publish
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: osl-player-${{ needs.build.outputs.tag }}-*
+          merge-multiple: true
+          skip-decompress: true
+
+      - name: Publish all tested archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+        shell: bash
+        run: |
+          archives=(
+            "osl-player-$TAG-windows-x64.zip"
+            "osl-player-$TAG-windows-arm64.zip"
+            "osl-player-$TAG-linux-x64.tar.gz"
+            "osl-player-$TAG-linux-arm64.tar.gz"
+            "osl-player-$TAG-macos-arm64.tar.gz"
+            "osl-player-$TAG-macos-x64.tar.gz"
+          )
+          for archive in "${archives[@]}"; do
+            test -s "$archive"
+          done
+          if [[ "$GITHUB_REF_TYPE" == branch ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"
+          fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
+          gh release create "$TAG" "${archives[@]}" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "OSL Player $TAG" --generate-notes
