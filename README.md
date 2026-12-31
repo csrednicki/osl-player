@@ -6,13 +6,15 @@
 <h3 align="center">Play, convert and export OSL1 modules and legacy RLD and ALB songs.</h3>
 
 <p align="center">
-  <a href="https://github.com/csrednicki/osl-player/releases"><img src="https://img.shields.io/badge/Windows_releases-238636?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Windows releases"></a>
+  <a href="https://github.com/csrednicki/osl-player/releases"><img src="https://img.shields.io/badge/Releases-238636?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Releases"></a>
   <a href="#quick-start"><img src="https://img.shields.io/badge/Quick_start-5FE7BE?style=for-the-badge" alt="Quick start"></a>
   <a href="#build"><img src="https://img.shields.io/badge/Build_from_source-2575B8?style=for-the-badge&amp;logo=rust&amp;logoColor=white" alt="Build from source"></a>
   <a href="FORMAT.md"><img src="https://img.shields.io/badge/File_format-27303B?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="File format"></a>
 </p>
 <p align="center">
-  <img src="https://img.shields.io/badge/Windows-GUI_%2B_CLI-0078D4" alt="Windows GUI and CLI">
+  <img src="https://img.shields.io/badge/Windows-x64_%2B_ARM64-0078D4" alt="Windows x64 and ARM64">
+  <img src="https://img.shields.io/badge/Linux-x64_%2B_ARM64-187C67" alt="Linux x64 and ARM64">
+  <img src="https://img.shields.io/badge/macOS-Apple_Silicon_%2B_Intel-555555" alt="macOS Apple Silicon and Intel">
   <img src="https://img.shields.io/badge/Rust-1.95%2B-B45327?logo=rust&amp;logoColor=white" alt="Rust 1.95 or newer">
   <img src="https://img.shields.io/badge/Audio-48_kHz_stereo-187C67" alt="48 kHz stereo audio">
   <a href="#license"><img src="https://img.shields.io/badge/License-CC_BY--NC_4.0-555555" alt="License CC BY-NC 4.0"></a>
@@ -41,17 +43,30 @@ file header and instrument bank to identify the format and choose a playback dev
 > Supply your own music files. AdLib and SNES songs play without extra
 > files. For MT-32 and Sound Canvas, see the requirements below.
 
-### Windows x64
+### Desktop
 
-1. Extract the Windows x64 ZIP from [Releases](https://github.com/csrednicki/osl-player/releases) or [build from source](#build). Start `osl-player-gui.exe`.
+Download the archive for your system from [Releases](https://github.com/csrednicki/osl-player/releases)
+or [build from source](#build).
+
+| System | Archive | Start the player |
+|---|---|---|
+| Windows x64 | `osl-player-v*-windows-x64.zip` | `osl-player-gui.exe` |
+| Windows ARM64 | `osl-player-v*-windows-arm64.zip` | `osl-player-gui.exe` |
+| Linux x64 | `osl-player-v*-linux-x64.tar.gz` | `./osl-player-gui` |
+| Linux ARM64 | `osl-player-v*-linux-arm64.tar.gz` | `./osl-player-gui` |
+| macOS Apple Silicon | `osl-player-v*-macos-arm64.tar.gz` | `./osl-player-gui` |
+| macOS Intel | `osl-player-v*-macos-x64.tar.gz` | `./osl-player-gui` |
+
+1. Extract the archive into a writable folder. On Linux and macOS, open a terminal in that folder and run the command above. On Windows, double-click the GUI executable.
 2. Drag a module onto the window or click **Open file**. Use **Song** to select a track.
 3. Check **Playback device**. If the player asks for instrument files, open **Settings** and use **Browse** or paste the paths.
 4. Press **Play** or **Space**. Click the note overview to jump to a passage.
 
-The GUI and [CLI](#command-line) run independently. You can copy just the
-EXE you use. The Windows x64 build includes the C runtime, and the GUI uses
-your graphics driver's OpenGL support. Use a writable folder so the GUI can
-save `config.txt` beside the EXE. FFmpeg is only needed for [audio export](#audio-export).
+The GUI and [CLI](#command-line) run independently and share `config.txt`
+when kept in the same folder. The GUI uses OpenGL. The Windows build
+includes the C runtime. The Linux builds target Ubuntu 24.04 with ALSA
+and an X11 or Wayland desktop. The macOS archives contain standalone
+executables without Apple notarization. Only [audio export](#audio-export) needs FFmpeg.
 
 | Instruments | Playback device | What you need |
 |---|---|---|
@@ -234,6 +249,8 @@ Live MIDI sends messages to another device and cannot supply audio for export.
 ## Command line
 
 Run these PowerShell commands in the folder containing `osl-player.exe`.
+On Linux and macOS, use `./osl-player` and `./osl-player-gui` in a terminal
+and replace backslashes in file paths with forward slashes.
 Replace `song.adl` with your own module.
 
 ```powershell
@@ -318,39 +335,46 @@ for instrument layouts, pattern commands and older song formats.
 
 ### Build
 
-Use **Rust 1.95 or newer**. These PowerShell commands build both applications
-from the repository root and start the desktop player.
+Use **Rust 1.95 or newer**. Install the Visual Studio C++ build tools on
+Windows or the Xcode Command Line Tools on macOS. On Ubuntu, use these
+commands to install the build dependencies.
 
-```powershell
-cargo build --release --locked
-.\target\release\osl-player-gui.exe
+```sh
+sudo apt-get update
+sudo apt-get install -y build-essential pkg-config libasound2-dev libwayland-dev libxkbcommon-dev libgl1-mesa-dev
 ```
 
-The default build creates `osl-player-gui.exe` and `osl-player.exe` in
-`target\release`. The desktop app uses egui, the system file picker and OpenGL.
+From the repository root, build both applications.
+
+```sh
+cargo build --release --locked
+```
+
+Start `./target/release/osl-player-gui` on Linux or macOS, or
+`.\target\release\osl-player-gui.exe` on Windows.
 For a CLI-only build with software synthesis and export, use the `cli` feature.
 
 ```powershell
 cargo build --release --locked --no-default-features --features cli
 ```
 
-### Windows releases
+### Desktop releases
 
-Open [Actions → Windows release](https://github.com/csrednicki/osl-player/actions/workflows/release.yml)
+Open [Actions → Desktop release](https://github.com/csrednicki/osl-player/actions/workflows/release.yml)
 and select **Run workflow**. Choose the branch to build.
 
-- Leave **Publish a GitHub Release** unchecked to download the tested ZIP
+- Leave **Publish a GitHub Release** unchecked to download individual archives
   from the run's **Artifacts** section.
 - Check it to create a tag using the version in `Cargo.toml` (for example,
-  `v0.1.0`) and publish the ZIP on **Releases**. Use a new version for each release.
-- Alternatively, pushing a tag such as `v0.1.0` runs the same build and
+  `v1.0.0`) and publish all six archives together after all builds and tests pass.
+  Use a new version for each release.
+- Alternatively, pushing a tag such as `v1.0.0` runs the same build and
   publishes the release if the tag matches `Cargo.toml`.
 
-To build the same ZIP locally, run `./scripts/release-windows.ps1` from
-PowerShell 7.4 or newer with the MSVC Rust toolchain and Visual Studio C++
-build tools installed. The script runs the release tests, checks for dynamic
-C runtime dependencies and packages both executables with `LICENSE` and
-`NOTICE.txt` in a ZIP under `target/dist`.
+To package the current platform locally, run `pwsh -File scripts/release.ps1`
+with PowerShell 7.4 or newer. The script runs the release tests and packages
+both executables with `LICENSE` and `NOTICE.txt` under `target/dist`. On Windows
+it also checks for dynamic C runtime dependencies.
 
 ### Library
 
@@ -396,6 +420,9 @@ fn inspect(bytes: &[u8]) -> Result<(), Box<dyn std::error::Error>> {
 </details>
 
 ### Tests
+
+Pull requests run `cargo llvm-cov` on Windows x64, Linux x64 and macOS
+Apple Silicon. Each source file must reach 90.01% line coverage.
 
 ```powershell
 cargo test --locked

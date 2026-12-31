@@ -8,14 +8,24 @@ permissions:
 
 jobs:
   coverage:
-    name: cargo llvm-cov (Windows)
-    runs-on: windows-latest
+    name: cargo llvm-cov (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
     env:
       RUSTUP_TOOLCHAIN: stable
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libasound2-dev libwayland-dev libxkbcommon-dev libgl1-mesa-dev
 
       - name: Install Rust and LLVM tools
         run: rustup toolchain install stable --profile minimal --component llvm-tools-preview --no-self-update
