@@ -421,8 +421,9 @@ fn inspect(bytes: &[u8]) -> Result<(), Box<dyn std::error::Error>> {
 
 ### Tests
 
-Pull requests run `cargo llvm-cov` on Windows x64, Linux x64 and macOS
-Apple Silicon. Each source file must reach 90.01% line coverage.
+Pull requests run `cargo llvm-cov` only on Windows x64. Each source file
+must reach 90.01% line coverage. The **Desktop release** workflow builds
+and tests all six targets across Windows, Linux and macOS.
 
 ```powershell
 cargo test --locked
